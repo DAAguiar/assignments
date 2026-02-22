@@ -1,8 +1,6 @@
 """Pytest configuration file"""
 import pandas as pd
 import pytest
-from life_expectancy.data_io import load_data
-
 
 from . import FIXTURES_DIR
 

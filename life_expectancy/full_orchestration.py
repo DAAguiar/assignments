@@ -1,12 +1,18 @@
 """
 Module to handle full data orchestration
 """
+
 import argparse
 from typing import Optional
 from pandas import DataFrame
 
 from life_expectancy.countries import Region
-from life_expectancy.cleaning import LifeExpectancyOperations, LifeExpectancyOperationsTSV, LifeExpectancyOperationsJSON
+from life_expectancy.cleaning import (
+    LifeExpectancyOperations,
+    LifeExpectancyOperationsTSV,
+    LifeExpectancyOperationsJSON,
+)
+
 
 def life_expectancy_orchestration(
     country_code: Region = Region.PT,
@@ -20,6 +26,7 @@ def life_expectancy_orchestration(
 
     return df_filtered
 
+
 if __name__ == "__main__":
     # pragma: no cover
     parser = argparse.ArgumentParser()
@@ -30,14 +37,14 @@ if __name__ == "__main__":
 
     region = Region[args.country_code]
 
-    #TSV
-    final_df = life_expectancy_orchestration(country_code=region,
-                                  operations=LifeExpectancyOperationsTSV)
+    # TSV
+    final_df = life_expectancy_orchestration(
+        country_code=region, operations=LifeExpectancyOperationsTSV
+    )
 
     # JSON
     final_df = life_expectancy_orchestration(
-        country_code=region,
-        operations = LifeExpectancyOperationsJSON
+        country_code=region, operations=LifeExpectancyOperationsJSON
     )
 
     print(final_df)

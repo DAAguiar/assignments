@@ -2,12 +2,11 @@
 
 import pandas as pd
 
-from . import FIXTURES_DIR
-
 from life_expectancy.full_orchestration import life_expectancy_orchestration
 from life_expectancy.cleaning import LifeExpectancyOperationsTSV
 from life_expectancy.countries import Region
 
+from . import FIXTURES_DIR
 
 def test_clean_data(
     pt_life_expectancy_expected: pd.DataFrame

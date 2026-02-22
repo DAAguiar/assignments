@@ -13,6 +13,7 @@ from life_expectancy.data_io import json_file_loader, tsv_file_loader
 
 class LifeExpectancyOperations(Protocol):
     '''Class to handle life expectancy data loading, cleaning, and saving operations.'''
+    # pylint: disable=too-few-public-methods
     def __init__(self, input_file_path: Optional[str] = None) -> None:
         ...
 
@@ -84,10 +85,10 @@ class LifeExpectancyOperationsTSV():
     
 class LifeExpectancyOperationsJSON():
     '''Class to handle life expectancy data loading, cleaning, and saving operations.'''
+    # pylint: disable=too-few-public-methods
 
     INPUT_FILE_PATH = "./life_expectancy/data/eurostat_life_expect.json"
 
-    # pylint: disable=too-few-public-methods
     def __init__(self, input_file_path: Optional[str] = None):
         self.input_file_path = input_file_path or self.INPUT_FILE_PATH
         self.raw_df = json_file_loader(self.input_file_path)
