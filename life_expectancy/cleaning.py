@@ -4,6 +4,7 @@
 
 # pylint: disable=protected-access
 
+from typing import Optional
 from numpy import nan
 from pandas import DataFrame, melt
 from life_expectancy.countries import Region
@@ -14,10 +15,10 @@ class LifeExpectancyOperations():
 
     # pylint: disable=too-few-public-methods
     
-    def __init__(self, raw_df: DataFrame):
+    def __init__(self, raw_df: DataFrame, cleaned: Optional[bool] = False):
         self.raw_df = raw_df
 
-        self.clean_df: DataFrame = self._clean_data()
+        self.clean_df: DataFrame = self._clean_data() if not cleaned else raw_df
         self.filtered_df: DataFrame
 
     def _unpivot_years(self, df: DataFrame, year_columns: str, variable_columns: str):

@@ -118,8 +118,8 @@ def test_life_expectancy_orchestration(mock_load_data, mock_life_exp_ops):
         country_code=region, input_file_path=input_file_path
     )
 
-    mock_load_data.assert_called_once_with(input_file_path)
-    mock_life_exp_ops.assert_called_once_with(raw_df=mock_df_raw)
+    mock_load_data.assert_called_once_with(input_file_path, file_loader=None)
+    mock_life_exp_ops.assert_called_once_with(raw_df=mock_df_raw, cleaned=False)
     mock_instance.filter_region.assert_called_once_with(region)
     assert result.equals(mock_df_filtered)
 
