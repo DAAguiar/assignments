@@ -4,21 +4,32 @@
 
 # pylint: disable=protected-access
 
-from typing import Optional
+from typing import Optional, Protocol
 from numpy import nan
 from pandas import DataFrame, melt
+
 from life_expectancy.countries import Region
+from life_expectancy.data_io import json_file_loader, tsv_file_loader
 
+class LifeExpectancyOperations(Protocol):
+    '''Class to handle life expectancy data loading, cleaning, and saving operations.'''
+    def __init__(self, input_file_path: Optional[str] = None) -> None:
+        ...
 
-class LifeExpectancyOperations():
+    def filter_region(self, country_code: Region = Region.PT) -> DataFrame:
+        ...
+
+class LifeExpectancyOperationsTSV():
     '''Class to handle life expectancy data loading, cleaning, and saving operations.'''
 
     # pylint: disable=too-few-public-methods
+    INPUT_FILE_PATH = "./life_expectancy/data/eu_life_expectancy_raw.tsv"
     
-    def __init__(self, raw_df: DataFrame, cleaned: Optional[bool] = False):
-        self.raw_df = raw_df
+    def __init__(self, input_file_path: Optional[str] = None):
+        self.input_file_path = input_file_path or self.INPUT_FILE_PATH
+        self.raw_df = tsv_file_loader(self.input_file_path)
 
-        self.clean_df: DataFrame = self._clean_data() if not cleaned else raw_df
+        self.clean_df: DataFrame = self._clean_data()
         self.filtered_df: DataFrame
 
     def _unpivot_years(self, df: DataFrame, year_columns: str, variable_columns: str):
@@ -64,6 +75,31 @@ class LifeExpectancyOperations():
 
         return df_unpivot
     
+    def filter_region(self, country_code: Region = Region.PT) -> DataFrame:
+        self.filtered_df = self.clean_df[self.clean_df['region'] == country_code.name]
+
+        self.filtered_df = self.filtered_df.reset_index(drop=True)
+
+        return self.filtered_df    
+    
+class LifeExpectancyOperationsJSON():
+    '''Class to handle life expectancy data loading, cleaning, and saving operations.'''
+
+    INPUT_FILE_PATH = "./life_expectancy/data/eurostat_life_expect.json"
+
+    # pylint: disable=too-few-public-methods
+    def __init__(self, input_file_path: Optional[str] = None):
+        self.input_file_path = input_file_path or self.INPUT_FILE_PATH
+        self.raw_df = json_file_loader(self.input_file_path)
+
+        self.clean_df: DataFrame = self._clean_data()
+        self.filtered_df: DataFrame
+
+    def _clean_data(self) -> DataFrame:
+        """ Drops extra columns and renames life_expectancy"""
+        df_cleaned = self.raw_df.drop(labels=["flag", "flag_detail"],axis=1)
+        return df_cleaned.rename(columns={"life_expectancy":'value', 'country':'region'}) 
+
     def filter_region(self, country_code: Region = Region.PT) -> DataFrame:
         self.filtered_df = self.clean_df[self.clean_df['region'] == country_code.name]
 

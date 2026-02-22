@@ -20,7 +20,7 @@ from pkg_resources import DistributionNotFound, get_distribution
 
 from life_expectancy.data_io import OUTPUT_FILE_PATH, write_data, load_data
 from life_expectancy.full_orchestration import life_expectancy_orchestration
-from life_expectancy.cleaning import LifeExpectancyOperations
+from life_expectancy.cleaning import LifeExpectancyOperationsTSV
 from life_expectancy.countries import Region
 
 
@@ -87,7 +87,6 @@ def test_load_data(mock_read_csv: mock):
     _ = load_data(input_str)
     mock_read_csv.assert_called_once_with(input_str, sep="\t", header=0)
 
-
 def test_write_data():
     output_path = OUTPUT_FILE_PATH.format("pt")
 
@@ -98,9 +97,8 @@ def test_write_data():
 
     mock_write_csv.assert_called_once_with(output_path)
 
-
-@patch("life_expectancy.full_orchestration.LifeExpectancyOperations")
-@patch("life_expectancy.full_orchestration.load_data")
+@patch("life_expectancy.full_orchestration.LifeExpectancyOperationsTSV")
+@patch("life_expectancy.cleaning.tsv_file_loader")
 def test_life_expectancy_orchestration(mock_load_data, mock_life_exp_ops):
 
     input_file_path = "./test_path.tsv"
@@ -115,17 +113,18 @@ def test_life_expectancy_orchestration(mock_load_data, mock_life_exp_ops):
     region = Region["PT"]
     
     result = life_expectancy_orchestration(
-        country_code=region, input_file_path=input_file_path
+        country_code=region, operations=mock_life_exp_ops, input_file_path=input_file_path
     )
 
-    mock_load_data.assert_called_once_with(input_file_path, file_loader=None)
-    mock_life_exp_ops.assert_called_once_with(raw_df=mock_df_raw, cleaned=False)
+    mock_life_exp_ops.assert_called_once_with(input_file_path)
     mock_instance.filter_region.assert_called_once_with(region)
     assert result.equals(mock_df_filtered)
 
-
-def test_clean_and_filter_region(raw_df, expected_filtered_df):
-    lifeExpectancyOperations = LifeExpectancyOperations(raw_df)
+@patch("life_expectancy.cleaning.tsv_file_loader")
+def test_clean_and_filter_region(mocked_file_loader, raw_df, expected_filtered_df):
+    mocked_file_loader.return_value = raw_df
+    
+    lifeExpectancyOperations = LifeExpectancyOperationsTSV(input_file_path='test_file_path.tsv')
 
     region = Region["PT"]
 
@@ -133,14 +132,15 @@ def test_clean_and_filter_region(raw_df, expected_filtered_df):
 
     pd.testing.assert_frame_equal(df_filtered, expected_filtered_df)
 
-
-@patch.object(LifeExpectancyOperations, "_clean_data")
-def test_filter_region_unit(mock_clean_data, expected_cleaned_df, expected_filtered_df):
+@patch("life_expectancy.cleaning.tsv_file_loader")
+@patch.object(LifeExpectancyOperationsTSV, "_clean_data")
+def test_filter_region_unit(mock_clean_data, mocked_file_loader, raw_df, expected_cleaned_df, expected_filtered_df):
     mock_clean_data.return_value = expected_cleaned_df
+    mocked_file_loader.return_value = raw_df
 
     region = Region["PT"]
 
-    ops = LifeExpectancyOperations(pd.DataFrame())
+    ops = LifeExpectancyOperationsTSV(input_file_path='test_file_path.tsv')
     result = ops.filter_region(country_code=region)
 
     pd.testing.assert_frame_equal(result, expected_filtered_df)
@@ -154,7 +154,6 @@ def raw_df():
         ["YR,F,Y65,CH", ":", "23.1"],
     ]
     return pd.DataFrame(data, columns=["unit,sex,age,geo\time", "2020", "2021"])
-
 
 @pytest.fixture()
 def expected_cleaned_df():
